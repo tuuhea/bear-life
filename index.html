@@ -130,12 +130,13 @@ window.toggleDD=e=>{e.stopPropagation();$("themedd").classList.toggle("open")};
 document.addEventListener("click",()=>$("themedd").classList.remove("open"));
 window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("bl-theme",k);renderThemes()};
 const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍🍳":["🧑‍🍳"],"🍽️☕️":["🇰🇷🍽️","🇰🇷☕️"]};
-function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>cs.includes(r.category)).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
+function groupOf(r){if(r.type==="recipe")return "👨‍🍳";if(r.category==="🧑‍🍳")return "🍽️☕️";for(const[g,cs]of Object.entries(GROUPS))if(cs.includes(r.category))return g;return "🍽️☕️"}
+function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>groupOf(r)===g).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
 window.setCat=c=>{cat=c;renderTabs();render()};
 function match(r,q){if(!q)return true;const hay=JSON.stringify(r).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))}
 function render(){
  const q=$("q").value.trim();
- const rows=DATA.filter(r=>GROUPS[cat].includes(r.category)&&match(r,q));
+ const rows=DATA.filter(r=>groupOf(r)===cat&&match(r,q));
  $("count").textContent=`共 ${rows.length} 則`;
  $("grid").innerHTML=rows.map(r=>{
   const p=(r.places||[])[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
