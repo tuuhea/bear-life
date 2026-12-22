@@ -182,12 +182,10 @@ window.openRec=id=>{
   ${x.name_original&&x.name_original!==x.name_zh?`<div class="orig">${esc(x.name_original)}</div>`:""}
   ${field("時間",x.time)}${field("份量",x.servings)}
   ${listField("食材（中文）",x.ingredients_zh)}${listField("食材（原文）",x.ingredients_original)}
-  ${listField("做法",x.steps_zh,true)}${listField("做法（原文）",x.steps_original,true)}
-  <button class="copybtn" style="padding:8px 12px" onclick="copyText(${JSON.stringify([x.name_zh,"食材：",(x.ingredients_zh||[]).join("、"),"做法：",(x.steps_zh||[]).join(" ")].join("\n"))})">複製食譜</button></div>`;
+  ${listField("做法",x.steps_zh,true)}${listField("做法（原文）",x.steps_original,true)}</div>`;
  }
  if(r.missing&&r.missing.length)h+=field("待補資訊",r.missing.join("、"));
- if(r.source_url)h+=`<a class="btn ghost" href="${r.source_url}" target="_blank" rel="noopener">原資訊連結</a>
- <button class="copybtn" style="padding:8px 12px" onclick="copyText(${JSON.stringify(r.source_url)})">複製連結</button>`;
+ if(r.source_url)h+=`<a class="btn ghost" href="${r.source_url}" target="_blank" rel="noopener">原資訊連結</a>`;
  $("dlgBody").innerHTML=h;$("dlg").showModal();
 };
 $("q").addEventListener("input",render);
