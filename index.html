@@ -106,7 +106,7 @@ html{touch-action:manipulation}
 <div class="topbar"><div class="bear" onclick="location.reload()" title="重新整理" style="cursor:pointer">🐻</div><div class="themedd" id="themedd"><button class="ddbtn" id="ddbtn" onclick="toggleDD(event)"></button><div class="ddmenu" id="themes"></div></div></div>
 <input class="search" id="q" placeholder="搜尋店名、地區、料理、食材…">
 </header>
-<main><div class="countrow"><div class="count" id="count"></div><div class="themedd countrydd" id="countrydd"><button class="ddbtn" id="countryBtn" onclick="toggleCountry(event)"></button><div class="ddmenu" id="countryMenu"></div></div></div><div class="grid" id="grid"></div></main>
+<main><div class="countrow"><div class="count" id="count"></div><div style="display:flex;gap:8px"><div class="themedd countrydd" id="regiondd"><button class="ddbtn" id="regionBtn" onclick="toggleRegion(event)" style="font-size:15px"></button><div class="ddmenu" id="regionMenu" style="max-height:60vh;overflow:auto"></div></div><div class="themedd countrydd" id="countrydd"><button class="ddbtn" id="countryBtn" onclick="toggleCountry(event)"></button><div class="ddmenu" id="countryMenu"></div></div></div></div><div class="grid" id="grid"></div></main>
 <button class="fab topbtn" id="topBtn" aria-label="回到最上方" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <button class="fab" id="addBtn" aria-label="新增收藏">＋</button>
 <nav class="bottomnav" id="bottomnav"></nav>
@@ -127,7 +127,7 @@ html{touch-action:manipulation}
 <script>
 const CATS=["全部","🌍✈️","🇰🇷🍽️","🇰🇷✈️","🇰🇷☕️","🇯🇵✈️","🧑‍🍳"];
 const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"D 雜誌編輯"};
-let DATA=[],cat="🍽️",country="全部",style="全部",theme=localStorage.getItem("bl-theme")||"D";
+let DATA=[],cat="🍽️",country="全部",style="全部",region="全部",theme=localStorage.getItem("bl-theme")||"D";
 document.body.dataset.theme=theme;
 const $=id=>document.getElementById(id);
 function esc(s){return (s||"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -143,7 +143,20 @@ const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍
 const CAFE_IDS=new Set(["🇰🇷🍽️-14","🇰🇷🍽️-157","🇰🇷🍽️-159","🇰🇷🍽️-32"]);
 function groupOf(r){if(r.type==="recipe")return "👨‍🍳";if(CAFE_IDS.has(r.source_id))return "☕️";if(r.category==="🧑‍🍳")return "🍽️";for(const[g,cs]of Object.entries(GROUPS))if(cs.includes(r.category))return g;return "🍽️"}
 function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>groupOf(r)===g).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
-window.setCat=c=>{cat=c;country="全部";style="全部";renderTabs();render()};
+window.setCat=c=>{cat=c;country="全部";style="全部";region="全部";renderTabs();render()};
+const CITYZH={"서울특별시":"首爾","서울":"首爾","부산광역시":"釜山","부산":"釜山","인천광역시":"仁川","인천":"仁川","대구광역시":"大邱","대전광역시":"大田","울산광역시":"蔚山","광주광역시":"光州","경기도":"京畿道","강원특별자치도":"江原道","충청남도":"忠清南道","충청북도":"忠清北道","경상남도":"慶尚南道","경상북도":"慶尚北道","전라남도":"全羅南道","제주특별자치도":"濟州"};
+function regionOf(r){const p=(r.places||[])[0];if(!p)return "待處理";const a=p.address_original||"";
+ const m=a.match(/^(서울특별시|서울|부산광역시|부산|인천광역시|인천|대구광역시|대전광역시|울산광역시|광주광역시|경기도|강원특별자치도|충청남도|충청북도|경상남도|경상북도|전라남도|제주특별자치도)\s*(\S+?[구군시])?/);
+ if(m)return CITYZH[m[1]]+(m[2]?" "+m[2]:"");
+ if(p.area_zh)return p.area_zh.split(/[・（]/)[0];
+ return "待處理"}
+function renderRegion(){const dd=$("regiondd");if(cat!=="🍽️"&&cat!=="☕️"){dd.style.display="none";return}dd.style.display="";
+ const cs={};DATA.filter(r=>groupOf(r)===cat&&(country==="全部"||countryOf(r)===country)).forEach(r=>{const c=regionOf(r);cs[c]=(cs[c]||0)+1});
+ $("regionBtn").textContent=(region==="全部"?"📍 全部區域":region)+" ▾";
+ $("regionMenu").innerHTML=[["全部",Object.values(cs).reduce((a,b)=>a+b,0)],...Object.entries(cs).sort((a,b)=>b[1]-a[1])].map(([c,n])=>`<button class="${c===region?"on":""}" onclick="setRegion('${c}')">${c} ${n}</button>`).join("")}
+window.setRegion=c=>{region=c;$("regiondd").classList.remove("open");render()};
+window.toggleRegion=e=>{e.stopPropagation();$("regiondd").classList.toggle("open")};
+document.addEventListener("click",()=>$("regiondd").classList.remove("open"));
 function styleOf(r){const o=JSON.parse(localStorage.getItem("bl-style")||"{}");return o[r.source_id]||r.style||"待處理"}
 function allStyles(){const base=["韓式","中式","日式","西式","待處理"];const custom=JSON.parse(localStorage.getItem("bl-styles")||"[]");return [...base,...custom.filter(x=>!base.includes(x))]}
 const FLAGS={"韓國":"🇰🇷","日本":"🇯🇵","義大利":"🇮🇹","法國":"🇫🇷","台灣":"🇹🇼","美國":"🇺🇸","英國":"🇬🇧","中國":"🇨🇳","香港":"🇭🇰","泰國":"🇹🇭","越南":"🇻🇳","西班牙":"🇪🇸","德國":"🇩🇪","澳洲":"🇦🇺","加拿大":"🇨🇦","新加坡":"🇸🇬","馬來西亞":"🇲🇾","印尼":"🇮🇩","菲律賓":"🇵🇭","荷蘭":"🇳🇱","瑞士":"🇨🇭","奧地利":"🇦🇹","葡萄牙":"🇵🇹","希臘":"🇬🇷","土耳其":"🇹🇷","墨西哥":"🇲🇽","巴西":"🇧🇷","印度":"🇮🇳","紐西蘭":"🇳🇿"};
@@ -156,7 +169,7 @@ function renderCountry(){const dd=$("countrydd");dd.style.display="";
  const cs={};DATA.filter(r=>groupOf(r)===cat).forEach(r=>{const c=countryOf(r);cs[c]=(cs[c]||0)+1});
  $("countryBtn").textContent=(country==="全部"?"🌍":(FLAGS[country]||"🌍"))+" ▾";
  $("countryMenu").innerHTML=[["全部",DATA.filter(r=>groupOf(r)===cat).length],...Object.entries(cs).sort((a,b)=>b[1]-a[1])].map(([c,n])=>`<button class="${c===country?"on":""}" onclick="setCountry('${c}')">${c==="全部"?"🌍 全部":(FLAGS[c]||"🌍")+" "+c} ${n}</button>`).join("")}
-window.setCountry=c=>{country=c;$("countrydd").classList.remove("open");render()};
+window.setCountry=c=>{country=c;region="全部";$("countrydd").classList.remove("open");render()};
 window.saveStyle=(id,v)=>{if(v==="__new"){const n=prompt("新增風格分類名稱");if(!n){openRec(id);return}const cs=JSON.parse(localStorage.getItem("bl-styles")||"[]");if(!cs.includes(n)){cs.push(n);localStorage.setItem("bl-styles",JSON.stringify(cs))}v=n}
  const o=JSON.parse(localStorage.getItem("bl-style")||"{}");o[id]=v;localStorage.setItem("bl-style",JSON.stringify(o));render();openRec(id)};
 window.setStyle=c=>{style=c;$("countrydd").classList.remove("open");render()};
@@ -165,7 +178,7 @@ document.addEventListener("click",()=>$("countrydd").classList.remove("open"));
 function match(r,q){if(!q)return true;const hay=JSON.stringify(r).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))}
 function render(){
  const q=$("q").value.trim();
- renderCountry();const rows=DATA.filter(r=>groupOf(r)===cat&&(cat==="👨‍🍳"?(style==="全部"||styleOf(r)===style):(country==="全部"||countryOf(r)===country))&&match(r,q));
+ renderCountry();renderRegion();const rows=DATA.filter(r=>groupOf(r)===cat&&(cat==="👨‍🍳"?(style==="全部"||styleOf(r)===style):(country==="全部"||countryOf(r)===country)&&(region==="全部"||regionOf(r)===region))&&match(r,q));
  $("count").textContent=`共 ${rows.length} 則`;
  $("grid").innerHTML=rows.map(r=>{
   const p=(r.places||[])[0];
