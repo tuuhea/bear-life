@@ -92,12 +92,17 @@ select,textarea,input[type=text]{font-family:inherit}
 .themedd.open .ddmenu{opacity:1;transform:none;pointer-events:auto}
 .ddmenu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:11px 14px;font-size:15px;border-radius:10px;cursor:pointer;font-family:inherit}
 .ddmenu button.on{background:var(--accent);color:#241a16;font-weight:700}
+
+.countrow{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
+.countrow .count{margin:0}
+.countrydd{position:relative;right:auto;top:auto;transform:none}
+.countrydd .ddbtn{font-size:20px;padding:6px 12px}
 </style></head><body data-theme="D">
 <header>
 <div class="topbar"><div class="bear">🐻</div><div class="themedd" id="themedd"><button class="ddbtn" id="ddbtn" onclick="toggleDD(event)"></button><div class="ddmenu" id="themes"></div></div></div>
 <input class="search" id="q" placeholder="搜尋店名、地區、料理、食材…">
 </header>
-<main><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
+<main><div class="countrow"><div class="count" id="count"></div><div class="themedd countrydd" id="countrydd"><button class="ddbtn" id="countryBtn" onclick="toggleCountry(event)"></button><div class="ddmenu" id="countryMenu"></div></div></div><div class="grid" id="grid"></div></main>
 <button class="fab" id="addBtn" aria-label="新增收藏">＋</button>
 <nav class="bottomnav" id="bottomnav"></nav>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
@@ -117,7 +122,7 @@ select,textarea,input[type=text]{font-family:inherit}
 <script>
 const CATS=["全部","🌍✈️","🇰🇷🍽️","🇰🇷✈️","🇰🇷☕️","🇯🇵✈️","🧑‍🍳"];
 const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"D 雜誌編輯"};
-let DATA=[],cat="🍽️☕️",theme=localStorage.getItem("bl-theme")||"D";
+let DATA=[],cat="🍽️☕️",country="全部",theme=localStorage.getItem("bl-theme")||"D";
 document.body.dataset.theme=theme;
 const $=id=>document.getElementById(id);
 function esc(s){return (s||"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -132,11 +137,20 @@ window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("
 const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍🍳":["🧑‍🍳"],"🍽️☕️":["🇰🇷🍽️","🇰🇷☕️"]};
 function groupOf(r){if(r.type==="recipe")return "👨‍🍳";if(r.category==="🧑‍🍳")return "🍽️☕️";for(const[g,cs]of Object.entries(GROUPS))if(cs.includes(r.category))return g;return "🍽️☕️"}
 function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>groupOf(r)===g).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
-window.setCat=c=>{cat=c;renderTabs();render()};
+window.setCat=c=>{cat=c;country="全部";renderTabs();render()};
+const FLAGS={"韓國":"🇰🇷","日本":"🇯🇵","義大利":"🇮🇹","法國":"🇫🇷","台灣":"🇹🇼","美國":"🇺🇸","英國":"🇬🇧","中國":"🇨🇳","香港":"🇭🇰","泰國":"🇹🇭","越南":"🇻🇳","西班牙":"🇪🇸","德國":"🇩🇪","澳洲":"🇦🇺","加拿大":"🇨🇦","新加坡":"🇸🇬","馬來西亞":"🇲🇾","印尼":"🇮🇩","菲律賓":"🇵🇭","荷蘭":"🇳🇱","瑞士":"🇨🇭","奧地利":"🇦🇹","葡萄牙":"🇵🇹","希臘":"🇬🇷","土耳其":"🇹🇷","墨西哥":"🇲🇽","巴西":"🇧🇷","印度":"🇮🇳","紐西蘭":"🇳🇿"};
+function countryOf(r){const p=(r.places||[]).find(p=>p.country);if(p)return p.country;if(r.category.includes("🇰🇷"))return "韓國";if(r.category.includes("🇯🇵"))return "日本";return "其他"}
+function renderCountry(){const dd=$("countrydd");if(cat==="👨‍🍳"){dd.style.display="none";return}dd.style.display="";
+ const cs={};DATA.filter(r=>groupOf(r)===cat).forEach(r=>{const c=countryOf(r);cs[c]=(cs[c]||0)+1});
+ $("countryBtn").textContent=(country==="全部"?"🌍":(FLAGS[country]||"🌍"))+" ▾";
+ $("countryMenu").innerHTML=[["全部",DATA.filter(r=>groupOf(r)===cat).length],...Object.entries(cs).sort((a,b)=>b[1]-a[1])].map(([c,n])=>`<button class="${c===country?"on":""}" onclick="setCountry('${c}')">${c==="全部"?"🌍 全部":(FLAGS[c]||"🌍")+" "+c} ${n}</button>`).join("")}
+window.setCountry=c=>{country=c;$("countrydd").classList.remove("open");render()};
+window.toggleCountry=e=>{e.stopPropagation();$("countrydd").classList.toggle("open")};
+document.addEventListener("click",()=>$("countrydd").classList.remove("open"));
 function match(r,q){if(!q)return true;const hay=JSON.stringify(r).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))}
 function render(){
  const q=$("q").value.trim();
- const rows=DATA.filter(r=>groupOf(r)===cat&&match(r,q));
+ renderCountry();const rows=DATA.filter(r=>groupOf(r)===cat&&(country==="全部"||countryOf(r)===country)&&match(r,q));
  $("count").textContent=`共 ${rows.length} 則`;
  $("grid").innerHTML=rows.map(r=>{
   const p=(r.places||[])[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
