@@ -83,9 +83,18 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--border);border-
 input[type=file]::file-selector-button{background:var(--accent);color:#241a16;border:none;border-radius:999px;padding:8px 16px;font-weight:700;margin-right:10px;cursor:pointer;font-family:inherit}
 select,textarea,input[type=text]{font-family:inherit}
 #addOut .place{white-space:pre-wrap;word-break:break-word}
+
+.topbar{position:relative;justify-content:center}
+.bear{font-size:32px}
+.themedd{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.ddbtn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.ddmenu{position:absolute;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px;min-width:150px;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:40}
+.themedd.open .ddmenu{opacity:1;transform:none;pointer-events:auto}
+.ddmenu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:11px 14px;font-size:15px;border-radius:10px;cursor:pointer;font-family:inherit}
+.ddmenu button.on{background:var(--accent);color:#241a16;font-weight:700}
 </style></head><body data-theme="D">
 <header>
-<div class="topbar"><div class="bear">🐻</div><div class="themes" id="themes"></div></div>
+<div class="topbar"><div class="bear">🐻</div><div class="themedd" id="themedd"><button class="ddbtn" id="ddbtn" onclick="toggleDD(event)"></button><div class="ddmenu" id="themes"></div></div></div>
 <input class="search" id="q" placeholder="搜尋店名、地區、料理、食材…">
 </header>
 <main><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
@@ -107,7 +116,7 @@ select,textarea,input[type=text]{font-family:inherit}
 <div class="toast" id="toast">已複製</div>
 <script>
 const CATS=["全部","🌍✈️","🇰🇷🍽️","🇰🇷✈️","🇰🇷☕️","🇯🇵✈️","🧑‍🍳"];
-const THEMES={A:"A",B:"B",D:"D"};
+const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"D 雜誌編輯"};
 let DATA=[],cat="🍽️☕️",theme=localStorage.getItem("bl-theme")||"D";
 document.body.dataset.theme=theme;
 const $=id=>document.getElementById(id);
@@ -116,7 +125,9 @@ async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){c
 window.copyText=copyText;
 function field(label,value){if(!value)return"";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(value)})">📋 複製</button></b>${esc(value)}</div>`}
 function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(arr.join("\n"))})">📋 複製</button></b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
-function renderThemes(){$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
+function renderThemes(){$("ddbtn").textContent=theme+" ▾";$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
+window.toggleDD=e=>{e.stopPropagation();$("themedd").classList.toggle("open")};
+document.addEventListener("click",()=>$("themedd").classList.remove("open"));
 window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("bl-theme",k);renderThemes()};
 const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍🍳":["🧑‍🍳"],"🍽️☕️":["🇰🇷🍽️","🇰🇷☕️"]};
 function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>cs.includes(r.category)).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
