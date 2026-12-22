@@ -97,12 +97,16 @@ select,textarea,input[type=text]{font-family:inherit}
 .countrow .count{margin:0}
 .countrydd{position:relative;right:auto;top:auto;transform:none}
 .countrydd .ddbtn{font-size:20px;padding:6px 12px}
+
+.topbtn{bottom:calc(156px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:22px;background:var(--surface);color:var(--accent);border:1px solid var(--accent);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease}
+.topbtn.show{opacity:1;pointer-events:auto;transform:none}
 </style></head><body data-theme="D">
 <header>
 <div class="topbar"><div class="bear">🐻</div><div class="themedd" id="themedd"><button class="ddbtn" id="ddbtn" onclick="toggleDD(event)"></button><div class="ddmenu" id="themes"></div></div></div>
 <input class="search" id="q" placeholder="搜尋店名、地區、料理、食材…">
 </header>
 <main><div class="countrow"><div class="count" id="count"></div><div class="themedd countrydd" id="countrydd"><button class="ddbtn" id="countryBtn" onclick="toggleCountry(event)"></button><div class="ddmenu" id="countryMenu"></div></div></div><div class="grid" id="grid"></div></main>
+<button class="fab topbtn" id="topBtn" aria-label="回到最上方" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <button class="fab" id="addBtn" aria-label="新增收藏">＋</button>
 <nav class="bottomnav" id="bottomnav"></nav>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
@@ -197,4 +201,4 @@ $("addSubmit").onclick=async()=>{
  $("addOut").innerHTML=`<div class="place"><b>已複製，貼到 Muse 對話即可${f?"（記得附上圖片）":""}：</b><pre style="white-space:pre-wrap">${esc(text)}</pre></div>`;
 };
 Promise.all([0,1,2,3,4,5,6,7,8,9,10].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
-</script><script>Promise.all([0, 1, 2, 3, 4].map(i=>fetch('icon-'+i+'.txt').then(r=>r.text()))).then(p=>{const u='data:image/jpeg;base64,'+p.join('');document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=u)})</script></body></html>
+</script><script>Promise.all([0, 1, 2, 3, 4].map(i=>fetch('icon-'+i+'.txt').then(r=>r.text()))).then(p=>{const u='data:image/jpeg;base64,'+p.join('');document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=u)})</script><script>addEventListener("scroll",()=>document.getElementById("topBtn").classList.toggle("show",scrollY>600),{passive:true})</script></body></html>
