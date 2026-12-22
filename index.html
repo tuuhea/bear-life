@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bear-life"><meta name="theme-color" content="#241a16"><title>bear-life｜餐廳・景點・食譜收藏</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Work Sans","Zen Maru Gothic","IBM Plex Sans KR","PingFang TC",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+:root{--bg:#241a16;--surface:#32241d;--surface2:#3d2c23;--text:#f5e9dd;--muted:#c9ae97;--accent:#e0a458;--accent2:#8fd0b2;--border:#54402f;--radius:16px;--head-font:"Work Sans","Zen Maru Gothic","IBM Plex Sans KR","PingFang TC",sans-serif}
+body[data-theme=B]{--bg:#14161f;--surface:#1e212e;--surface2:#262b3a;--text:#eef0f7;--muted:#a7aec4;--accent:#f2c14e;--accent2:#7fb4ff;--border:#343a4d;--radius:8px}
+body[data-theme=C]{--bg:#1b1d1c;--surface:#262927;--surface2:#303433;--text:#f2f4f2;--muted:#aeb8b2;--accent:#7fd8be;--accent2:#ffb3c7;--border:#3c4240;--radius:20px}
+body[data-theme=D]{--bg:#201914;--surface:#2b211a;--surface2:#362a20;--text:#f7ecdc;--muted:#cbb59b;--accent:#d98e6a;--accent2:#a8c69f;--border:#4d3a2c;--radius:4px;--head-font:"Work Sans","Zen Maru Gothic","IBM Plex Sans KR","PingFang TC",sans-serif}
+body[data-theme=E]{--bg:#16211b;--surface:#203028;--surface2:#293d32;--text:#eaf5ec;--muted:#aec6b4;--accent:#ffd166;--accent2:#8fd0b2;--border:#3a5042;--radius:14px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--border)}
+h1{margin:0;font-size:22px;font-family:var(--head-font)}h1 .sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+.themes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.themes button,.tab,.chip{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.themes button.on,.tab.on{background:var(--accent);color:#241a16;border-color:var(--accent);font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.search{width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px}
+main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
+.count{color:var(--muted);font-size:12px;margin:4px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+body[data-theme=B] .grid{grid-template-columns:1fr}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer}
+.card:active{background:var(--surface2)}
+.card h3{margin:0 0 4px;font-size:16px;font-family:var(--head-font)}
+.orig{color:var(--accent2);font-size:13px}
+.meta{color:var(--muted);font-size:12px;margin-top:6px}
+.sum{margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.badge{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);margin-right:4px}
+dialog{border:none;border-radius:18px;background:var(--surface);color:var(--text);max-width:680px;width:calc(100% - 24px);max-height:88vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg{padding:20px;overflow-y:auto;max-height:88vh}
+.dlg h2{margin:0 36px 4px 0;font-size:20px;font-family:var(--head-font)}
+.close{position:sticky;float:right;top:0;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+.place,.recipe{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0}
+.field{margin:8px 0}.field b{color:var(--accent);font-size:12px;display:block}
+.copybtn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:2px 8px;font-size:11px;cursor:pointer;margin-left:6px}
+.copybtn:active{background:var(--accent);color:#241a16}
+a.btn{display:inline-block;background:var(--accent);color:#241a16;font-weight:700;text-decoration:none;border-radius:10px;padding:8px 14px;margin:6px 6px 0 0;font-size:13px}
+a.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+ul,ol{margin:6px 0;padding-left:20px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--accent);color:#241a16;border:none;border-radius:999px;padding:14px 20px;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;z-index:30}
+select,textarea,input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin:6px 0 12px;font-size:14px}
+label{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:#241a16;padding:8px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+img.preview{max-width:100%;border-radius:12px;margin:8px 0}
+
+/* iPhone 17 Pro Max (~440pt) primary */
+@media (max-width:520px){
+ body{font-size:15px}
+ header{padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+ h1{font-size:24px}
+ main{padding:14px 14px calc(100px + env(safe-area-inset-bottom))}
+ .grid{grid-template-columns:1fr;gap:12px}
+ .card{padding:16px}
+ .card h3{font-size:17px}
+ .tab,.themes button{padding:8px 14px;font-size:14px;min-height:38px}
+ .search{font-size:16px;padding:12px}
+ .fab{right:16px;padding:16px 22px;font-size:16px}
+ dialog{width:calc(100% - 16px);max-height:92vh}
+ .dlg{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+ a.btn{padding:11px 16px;font-size:14px}
+ .copybtn{padding:5px 10px;font-size:12px}
+}
+</style></head><body data-theme="D">
+<header>
+<h1>🐻 bear-life<span class="sub">餐廳・景點・食譜收藏</span></h1>
+<div class="themes" id="themes"></div>
+<div class="tabs" id="tabs"></div>
+<input class="search" id="q" placeholder="搜尋店名、地區、料理、食材…">
+</header>
+<main><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
+<button class="fab" id="addBtn">＋ 新增收藏</button>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<dialog id="addDlg"><div class="dlg">
+<button class="close" onclick="addDlg.close()">×</button>
+<h2>新增收藏</h2>
+<p class="meta">先選分類，再貼連結或選圖片。送出後會產生投稿內容，複製後貼到 Muse 對話（圖片請直接在對話附上），我讀取分析後會同步更新到網站。</p>
+<label>1. 選擇分類</label><select id="addCat"></select>
+<label>2. 連結（Instagram／Threads／其他）</label><input type="text" id="addUrl" placeholder="https://…">
+<label>3. 圖片（截圖，可選）</label><input type="file" id="addImg" accept="image/*">
+<div id="imgPrev"></div>
+<label>備註（可選）</label><textarea id="addNote" rows="2"></textarea>
+<button class="btn" id="addSubmit" style="border:none;cursor:pointer">產生投稿內容並複製</button>
+<div id="addOut"></div>
+</div></dialog>
+<div class="toast" id="toast">已複製</div>
+<script>
+const CATS=["全部","🌍✈️","🇰🇷🍽️","🇰🇷✈️","🇰🇷☕️","🇯🇵✈️","🧑‍🍳"];
+const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"D 雜誌編輯"};
+let DATA=[],cat="全部",theme=localStorage.getItem("bl-theme")||"D";
+document.body.dataset.theme=theme;
+const $=id=>document.getElementById(id);
+function esc(s){return (s||"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1400)}
+window.copyText=copyText;
+function field(label,value){if(!value)return"";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(value)})">複製</button></b>${esc(value)}</div>`}
+function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(arr.join("\n"))})">複製</button></b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
+function renderThemes(){$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
+window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("bl-theme",k);renderThemes()};
+function renderTabs(){$("tabs").innerHTML=CATS.map(c=>{const n=c==="全部"?DATA.length:DATA.filter(r=>r.category===c).length;return `<button class="tab ${c===cat?"on":""}" onclick="setCat('${c}')">${c} ${n}</button>`}).join("")}
+window.setCat=c=>{cat=c;renderTabs();render()};
+function match(r,q){if(!q)return true;const hay=JSON.stringify(r).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))}
+function render(){
+ const q=$("q").value.trim();
+ const rows=DATA.filter(r=>(cat==="全部"||r.category===cat)&&match(r,q));
+ $("count").textContent=`共 ${rows.length} 則`;
+ $("grid").innerHTML=rows.map(r=>{
+  const p=(r.places||[])[0];
+  const meta=p?esc([p.area_zh,p.address_original].filter(Boolean).join("・")):(r.recipe?esc(r.recipe.time||""):"");
+  return `<div class="card" onclick="openRec('${r.source_id}')">
+   <span class="badge">${r.category}</span><span class="badge">${esc(r.type)}</span>${r.status!=="ok"?'<span class="badge">資訊待補</span>':""}
+   <h3>${esc(r.title_zh)}</h3>${r.title_original&&r.title_original!==r.title_zh?`<div class="orig">${esc(r.title_original)}</div>`:""}
+   <div class="sum">${esc(r.summary_zh)}</div>${meta?`<div class="meta">${meta}</div>`:""}</div>`}).join("");
+}
+window.openRec=id=>{
+ const r=DATA.find(x=>x.source_id===id);if(!r)return;
+ let h=`<button class="close" onclick="dlg.close()">×</button>
+ <span class="badge">${r.category}</span><span class="badge">${esc(r.type)}</span>
+ <h2>${esc(r.title_zh)}</h2>${r.title_original?`<div class="orig">${esc(r.title_original)}</div>`:""}
+ ${field("簡介",r.summary_zh)}`;
+ for(const p of r.places||[]){
+  h+=`<div class="place"><h3 style="margin:0">${esc(p.name_zh||p.name_original)}</h3>
+  ${p.name_original&&p.name_original!==p.name_zh?`<div class="orig">${esc(p.name_original)}<button class="copybtn" onclick="copyText(${JSON.stringify(p.name_original)})">複製店名</button></div>`:""}
+  ${field("地區",p.area_zh)}${field("地址（原文）",p.address_original)}${field("地址（中文）",p.address_zh)}
+  ${field("營業時間",p.hours)}${listField("招牌／推薦",p.signature_zh)}${field("價格",p.price)}${field("備註",p.notes_zh)}
+  ${p.map_url?`<a class="btn" href="${p.map_url}" target="_blank" rel="noopener">🗺 ${esc(p.map_label)}</a>`:""}
+  <button class="copybtn" style="padding:8px 12px" onclick="copyText(${JSON.stringify([p.name_original,p.name_zh,p.address_original,p.map_url].filter(Boolean).join("\n"))})">複製店家資訊</button></div>`;
+ }
+ if(r.recipe){const x=r.recipe;
+  h+=`<div class="recipe"><h3 style="margin:0">${esc(x.name_zh||x.name_original)}</h3>
+  ${x.name_original&&x.name_original!==x.name_zh?`<div class="orig">${esc(x.name_original)}</div>`:""}
+  ${field("時間",x.time)}${field("份量",x.servings)}
+  ${listField("食材（中文）",x.ingredients_zh)}${listField("食材（原文）",x.ingredients_original)}
+  ${listField("做法",x.steps_zh,true)}${listField("做法（原文）",x.steps_original,true)}
+  <button class="copybtn" style="padding:8px 12px" onclick="copyText(${JSON.stringify([x.name_zh,"食材：",(x.ingredients_zh||[]).join("、"),"做法：",(x.steps_zh||[]).join(" ")].join("\n"))})">複製食譜</button></div>`;
+ }
+ if(r.missing&&r.missing.length)h+=field("待補資訊",r.missing.join("、"));
+ if(r.source_url)h+=`<a class="btn ghost" href="${r.source_url}" target="_blank" rel="noopener">原資訊連結</a>
+ <button class="copybtn" style="padding:8px 12px" onclick="copyText(${JSON.stringify(r.source_url)})">複製連結</button>`;
+ $("dlgBody").innerHTML=h;$("dlg").showModal();
+};
+$("q").addEventListener("input",render);
+$("addBtn").onclick=()=>{$("addCat").innerHTML=CATS.slice(1).map(c=>`<option>${c}</option>`).join("");$("addDlg").showModal()};
+$("addImg").addEventListener("change",e=>{const f=e.target.files[0];if(f)$("imgPrev").innerHTML=`<img class="preview" src="${URL.createObjectURL(f)}"><div class="meta">已選圖片：${esc(f.name)}（請在對話中附上這張圖）</div>`});
+$("addSubmit").onclick=async()=>{
+ const c=$("addCat").value,u=$("addUrl").value.trim(),n=$("addNote").value.trim(),f=$("addImg").files[0];
+ const text=`【bear-life 新增收藏】\n分類：${c}\n${u?"連結："+u+"\n":""}${f?"圖片：請見我附上的截圖（"+f.name+"）\n":""}${n?"備註："+n+"\n":""}請讀取圖片／影片內容，分析後同步更新到 bear-life 網站。`;
+ await copyText(text);
+ $("addOut").innerHTML=`<div class="place"><b>已複製，貼到 Muse 對話即可${f?"（記得附上圖片）":""}：</b><pre style="white-space:pre-wrap">${esc(text)}</pre></div>`;
+};
+Promise.all([0,1,2,3,4,5].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
+</script></body></html>
