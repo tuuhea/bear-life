@@ -132,8 +132,8 @@ const $=id=>document.getElementById(id);
 function esc(s){return (s||"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1400)}
 window.copyText=copyText;
-function field(label,value){if(!value)return"";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(value)})">📋 複製</button></b>${esc(value)}</div>`}
-function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(arr.join("\n"))})">📋 複製</button></b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
+function field(label,value){if(!value)return"";const cp=label.includes("地址")?`<button class="copybtn" onclick="copyText(${JSON.stringify(value)})">📋 複製地址</button>`:"";return `<div class="field"><b>${label}${cp}</b>${esc(value)}</div>`}
+function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}</b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
 function renderThemes(){$("ddbtn").textContent=theme+" ▾";$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
 window.toggleDD=e=>{e.stopPropagation();$("themedd").classList.toggle("open")};
 document.addEventListener("click",()=>$("themedd").classList.remove("open"));
@@ -157,7 +157,7 @@ function render(){
  renderCountry();const rows=DATA.filter(r=>groupOf(r)===cat&&(country==="全部"||countryOf(r)===country)&&match(r,q));
  $("count").textContent=`共 ${rows.length} 則`;
  $("grid").innerHTML=rows.map(r=>{
-  const p=(r.places||[])[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const p=(r.places||[])[0];
   const meta=p?esc([p.area_zh,p.address_original].filter(Boolean).join("・")):(r.recipe?esc(r.recipe.time||""):"");
   return `<div class="card" onclick="openRec('${r.source_id}')">
    <span class="badge">${r.category}</span><span class="badge">${esc(r.type)}</span>${r.status!=="ok"?'<span class="badge">資訊待補</span>':""}
@@ -172,11 +172,10 @@ window.openRec=id=>{
  ${field("簡介",r.summary_zh)}`;
  for(const p of r.places||[]){
   h+=`<div class="place"><h3 style="margin:0">${esc(p.name_zh||p.name_original)}</h3>
-  ${p.name_original&&p.name_original!==p.name_zh?`<div class="orig">${esc(p.name_original)}<button class="copybtn" onclick="copyText(${JSON.stringify(p.name_original)})">複製店名</button></div>`:""}
+  ${p.name_original&&p.name_original!==p.name_zh?`<div class="orig">${esc(p.name_original)}</div>`:""}
   ${field("地區",p.area_zh)}${field("地址（原文）",p.address_original)}${field("地址（中文）",p.address_zh)}
   ${field("營業時間",p.hours)}${listField("招牌／推薦",p.signature_zh)}${field("價格",p.price)}${field("備註",p.notes_zh)}
-  ${p.map_url?`<a class="btn" href="${p.map_url}" target="_blank" rel="noopener">🗺 ${esc(p.map_label)}</a>`:""}
-  <button class="copybtn" style="padding:8px 12px" onclick="copyText(${JSON.stringify([p.name_original,p.name_zh,p.address_original,p.map_url].filter(Boolean).join("\n"))})">複製店家資訊</button></div>`;
+  ${p.map_url?`<a class="btn" href="${p.map_url}" target="_blank" rel="noopener">🗺 ${esc(p.map_label)}</a>`:""}</div>`;
  }
  if(r.recipe){const x=r.recipe;
   h+=`<div class="recipe"><h3 style="margin:0">${esc(x.name_zh||x.name_original)}</h3>
