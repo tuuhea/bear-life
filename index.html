@@ -126,7 +126,8 @@ html{touch-action:manipulation}
 <div class="toast" id="toast">已複製</div>
 <script>
 const CATS=["全部","🌍✈️","🇰🇷🍽️","🇰🇷✈️","🇰🇷☕️","🇯🇵✈️","🧑‍🍳"];
-const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"D 雜誌編輯"};
+const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"C 雜誌編輯"};
+const THEME_LABEL={A:"A",B:"B",D:"C"};
 let DATA=[],cat="🍽️",country="全部",style="全部",region="全部",theme=localStorage.getItem("bl-theme")||"D";
 document.body.dataset.theme=theme;
 const $=id=>document.getElementById(id);
@@ -135,7 +136,7 @@ async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){c
 window.copyText=copyText;
 function field(label,value){if(!value)return"";const cp=label.includes("地址")?`<button class="copybtn" onclick="copyText(${JSON.stringify(value)})">📋 複製地址</button>`:"";return `<div class="field"><b>${label}${cp}</b>${esc(value)}</div>`}
 function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}</b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
-function renderThemes(){$("ddbtn").textContent=theme+" ▾";$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
+function renderThemes(){$("ddbtn").textContent=THEME_LABEL[theme]+" ▾";$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
 window.toggleDD=e=>{e.stopPropagation();$("themedd").classList.toggle("open")};
 document.addEventListener("click",()=>$("themedd").classList.remove("open"));
 window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("bl-theme",k);renderThemes()};
