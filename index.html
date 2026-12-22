@@ -145,15 +145,22 @@ function groupOf(r){if(r.type==="recipe")return "👨‍🍳";if(CAFE_IDS.has(r.
 function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>groupOf(r)===g).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
 window.setCat=c=>{cat=c;country="全部";style="全部";region="全部";renderTabs();render()};
 const CITYZH={"서울특별시":"首爾","서울":"首爾","부산광역시":"釜山","부산":"釜山","인천광역시":"仁川","인천":"仁川","대구광역시":"大邱","대전광역시":"大田","울산광역시":"蔚山","광주광역시":"光州","경기도":"京畿道","강원특별자치도":"江原道","충청남도":"忠清南道","충청북도":"忠清北道","경상남도":"慶尚南道","경상북도":"慶尚北道","전라남도":"全羅南道","제주특별자치도":"濟州"};
+const DISTZH={"마포구":"麻浦區","성동구":"城東區","종로구":"鐘路區","용산구":"龍山區","광진구":"廣津區","중구":"中區","서대문구":"西大門區","성북구":"城北區","강남구":"江南區","서초구":"瑞草區","영등포구":"永登浦區","송파구":"松坡區","동대문구":"東大門區","동작구":"銅雀區","강서구":"江西區","관악구":"冠岳區","은평구":"恩平區","노원구":"蘆原區","강동구":"江東區","강북구":"江北區","구로구":"九老區","금천구":"衿川區","도봉구":"道峰區","양천구":"陽川區","중랑구":"中浪區","수영구":"水營區","해운대구":"海雲台區","부산진구":"釜山鎮區","남구":"南區","북구":"北區","동구":"東區","서구":"西區","사하구":"沙下區","금정구":"金井區","연제구":"蓮堤區","기장군":"機張郡","남동구":"南洞區","부평구":"富平區","연수구":"延壽區","계양구":"桂陽區","미추홀구":"彌鄒忽區","검단구":"黔丹區","영종구":"永宗區","수원시":"水原市","부천시":"富川市","고양시":"高陽市","성남시":"城南市","용인시":"龍仁市","파주시":"坡州市","포천시":"抱川市","가평군":"加平郡","양평군":"楊平郡","광주시":"廣州市","안산시":"安山市","의정부시":"議政府市","철원군":"鐵原郡","속초시":"束草市","공주시":"公州市","장안구":"長安區","팔달구":"八達區","영통구":"靈通區","원미구":"遠美區","덕양구":"德陽區","상록구":"常綠區","달동":"達洞","중구":"中區"};
 function regionOf(r){const p=(r.places||[])[0];if(!p)return "待處理";const a=p.address_original||"";
  const m=a.match(/^(서울특별시|서울|부산광역시|부산|인천광역시|인천|대구광역시|대전광역시|울산광역시|광주광역시|경기도|강원특별자치도|충청남도|충청북도|경상남도|경상북도|전라남도|제주특별자치도)\s*(\S+?[구군시])?/);
- if(m)return CITYZH[m[1]]+(m[2]?" "+m[2]:"");
+ if(m)return CITYZH[m[1]]+(m[2]?" "+(DISTZH[m[2]]||m[2]):"");
  if(p.area_zh)return p.area_zh.split(/[・（]/)[0];
  return "待處理"}
 function renderRegion(){const dd=$("regiondd");if(cat!=="🍽️"&&cat!=="☕️"){dd.style.display="none";return}dd.style.display="";
  const cs={};DATA.filter(r=>groupOf(r)===cat&&(country==="全部"||countryOf(r)===country)).forEach(r=>{const c=regionOf(r);cs[c]=(cs[c]||0)+1});
  $("regionBtn").textContent=(region==="全部"?"📍 全部區域":region)+" ▾";
- $("regionMenu").innerHTML=[["全部",Object.values(cs).reduce((a,b)=>a+b,0)],...Object.entries(cs).sort((a,b)=>b[1]-a[1])].map(([c,n])=>`<button class="${c===region?"on":""}" onclick="setRegion('${c}')">${c} ${n}</button>`).join("")}
+ const entries=Object.entries(cs).sort((a,b)=>b[1]-a[1]);const cities={};
+ entries.forEach(([c,n])=>{const city=c.split(" ")[0];(cities[city]=cities[city]||[]).push([c,n])});
+ let html=`<button class="${region==="全部"?"on":""}" onclick="setRegion('全部')">全部 ${Object.values(cs).reduce((a,b)=>a+b,0)}</button>`;
+ Object.entries(cities).sort((a,b)=>b[1].reduce((x,y)=>x+y[1],0)-a[1].reduce((x,y)=>x+y[1],0)).forEach(([city,items])=>{
+  html+=`<div style="padding:10px 14px 4px;color:var(--accent);font-weight:700;font-size:13px">${city}（${items.reduce((x,y)=>x+y[1],0)}）</div>`;
+  html+=items.map(([c,n])=>`<button class="${c===region?"on":""}" onclick="setRegion('${c}')">${c.split(" ").slice(1).join(" ")||c} ${n}</button>`).join("")});
+ $("regionMenu").innerHTML=html}
 window.setRegion=c=>{region=c;$("regiondd").classList.remove("open");render()};
 window.toggleRegion=e=>{e.stopPropagation();$("regiondd").classList.toggle("open")};
 document.addEventListener("click",()=>$("regiondd").classList.remove("open"));
