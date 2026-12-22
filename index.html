@@ -126,7 +126,7 @@ select,textarea,input[type=text]{font-family:inherit}
 <script>
 const CATS=["全部","🌍✈️","🇰🇷🍽️","🇰🇷✈️","🇰🇷☕️","🇯🇵✈️","🧑‍🍳"];
 const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"D 雜誌編輯"};
-let DATA=[],cat="🍽️☕️",country="全部",theme=localStorage.getItem("bl-theme")||"D";
+let DATA=[],cat="🍽️",country="全部",theme=localStorage.getItem("bl-theme")||"D";
 document.body.dataset.theme=theme;
 const $=id=>document.getElementById(id);
 function esc(s){return (s||"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -138,8 +138,9 @@ function renderThemes(){$("ddbtn").textContent=theme+" ▾";$("themes").innerHTM
 window.toggleDD=e=>{e.stopPropagation();$("themedd").classList.toggle("open")};
 document.addEventListener("click",()=>$("themedd").classList.remove("open"));
 window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("bl-theme",k);renderThemes()};
-const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍🍳":["🧑‍🍳"],"🍽️☕️":["🇰🇷🍽️","🇰🇷☕️"]};
-function groupOf(r){if(r.type==="recipe")return "👨‍🍳";if(r.category==="🧑‍🍳")return "🍽️☕️";for(const[g,cs]of Object.entries(GROUPS))if(cs.includes(r.category))return g;return "🍽️☕️"}
+const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍🍳":["🧑‍🍳"],"🍽️":["🇰🇷🍽️"],"☕️":["🇰🇷☕️"]};
+const CAFE_IDS=new Set(["🇰🇷🍽️-14","🇰🇷🍽️-157","🇰🇷🍽️-159","🇰🇷🍽️-32"]);
+function groupOf(r){if(r.type==="recipe")return "👨‍🍳";if(CAFE_IDS.has(r.source_id))return "☕️";if(r.category==="🧑‍🍳")return "🍽️";for(const[g,cs]of Object.entries(GROUPS))if(cs.includes(r.category))return g;return "🍽️"}
 function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>groupOf(r)===g).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
 window.setCat=c=>{cat=c;country="全部";renderTabs();render()};
 const FLAGS={"韓國":"🇰🇷","日本":"🇯🇵","義大利":"🇮🇹","法國":"🇫🇷","台灣":"🇹🇼","美國":"🇺🇸","英國":"🇬🇧","中國":"🇨🇳","香港":"🇭🇰","泰國":"🇹🇭","越南":"🇻🇳","西班牙":"🇪🇸","德國":"🇩🇪","澳洲":"🇦🇺","加拿大":"🇨🇦","新加坡":"🇸🇬","馬來西亞":"🇲🇾","印尼":"🇮🇩","菲律賓":"🇵🇭","荷蘭":"🇳🇱","瑞士":"🇨🇭","奧地利":"🇦🇹","葡萄牙":"🇵🇹","希臘":"🇬🇷","土耳其":"🇹🇷","墨西哥":"🇲🇽","巴西":"🇧🇷","印度":"🇮🇳","紐西蘭":"🇳🇿"};
@@ -189,7 +190,7 @@ window.openRec=id=>{
  $("dlgBody").innerHTML=h;$("dlg").showModal();
 };
 $("q").addEventListener("input",render);
-$("addBtn").onclick=()=>{$("addCat").innerHTML=["✈️","🍽️☕️","👨‍🍳"].map(c=>`<option ${c===cat?"selected":""}>${c}</option>`).join("");$("addDlg").showModal()};
+$("addBtn").onclick=()=>{$("addCat").innerHTML=["✈️","🍽️","☕️","👨‍🍳"].map(c=>`<option ${c===cat?"selected":""}>${c}</option>`).join("");$("addDlg").showModal()};
 $("addImg").addEventListener("change",e=>{const f=e.target.files[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];if(f)$("imgPrev").innerHTML=`<img class="preview" src="${URL.createObjectURL(f)}"><div class="meta">已選圖片：${esc(f.name)}（請在對話中附上這張圖）</div>`});
 $("addSubmit").onclick=async()=>{
  const c=$("addCat").value,u=$("addUrl").value.trim(),n=$("addNote").value.trim(),f=$("addImg").files[0];
