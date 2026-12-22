@@ -75,6 +75,14 @@ img.preview{max-width:100%;border-radius:12px;margin:8px 0}
 .bottomnav button small{display:block;font-size:11px;margin-top:2px}
 .bottomnav button.on{color:var(--accent);background:var(--surface);font-weight:700}
 main{padding-bottom:110px}
+
+button.btn{display:block;width:100%;background:var(--accent);color:#241a16;font-weight:700;border:none;border-radius:14px;padding:16px;margin:14px 0 4px;font-size:16px;cursor:pointer;font-family:inherit}
+button.btn:active{opacity:.85}
+.copybtn{background:var(--surface);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;vertical-align:middle}
+input[type=file]{width:100%;padding:12px;border:1px dashed var(--border);border-radius:12px;background:var(--bg);color:var(--muted);margin:6px 0 12px;font-size:14px}
+input[type=file]::file-selector-button{background:var(--accent);color:#241a16;border:none;border-radius:999px;padding:8px 16px;font-weight:700;margin-right:10px;cursor:pointer;font-family:inherit}
+select,textarea,input[type=text]{font-family:inherit}
+#addOut .place{white-space:pre-wrap;word-break:break-word}
 </style></head><body data-theme="D">
 <header>
 <div class="topbar"><div class="bear">🐻</div><div class="themes" id="themes"></div></div>
@@ -93,7 +101,7 @@ main{padding-bottom:110px}
 <label>3. 圖片（截圖，可選）</label><input type="file" id="addImg" accept="image/*">
 <div id="imgPrev"></div>
 <label>備註（可選）</label><textarea id="addNote" rows="2"></textarea>
-<button class="btn" id="addSubmit" style="border:none;cursor:pointer">產生投稿內容並複製</button>
+<button class="btn" id="addSubmit" style="border:none;cursor:pointer">📋 產生投稿內容並複製</button>
 <div id="addOut"></div>
 </div></dialog>
 <div class="toast" id="toast">已複製</div>
@@ -106,8 +114,8 @@ const $=id=>document.getElementById(id);
 function esc(s){return (s||"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1400)}
 window.copyText=copyText;
-function field(label,value){if(!value)return"";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(value)})">複製</button></b>${esc(value)}</div>`}
-function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(arr.join("\n"))})">複製</button></b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
+function field(label,value){if(!value)return"";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(value)})">📋 複製</button></b>${esc(value)}</div>`}
+function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(arr.join("\n"))})">📋 複製</button></b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
 function renderThemes(){$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
 window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("bl-theme",k);renderThemes()};
 const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍🍳":["🧑‍🍳"],"🍽️☕️":["🇰🇷🍽️","🇰🇷☕️"]};
