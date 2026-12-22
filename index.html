@@ -153,6 +153,8 @@ function regionOf(r){const p=(r.places||[])[0];if(!p)return "待處理";const a=
  let city=m?CITYZH[m[1]]:"";
  if(!city){for(const c of ["首爾","釜山","仁川","大邱","大田","蔚山","光州","京畿道","江原道","濟州","台北","新北","台中","雅加達"])if(az.includes(c)){city=c;break}}
  if(!city)return "待處理";
+ const tw=(a+az).match(/(中山區|大安區|信義區|松山區|萬華區|中正區|大同區|士林區|北投區|內湖區|南港區|文山區|板橋區|三重區|中和區|永和區|新莊區|新店區|土城區|蘆洲區|樹林區|汐止區|鶯歌區|三峽區|淡水區|瑞芳區|五股區|泰山區|林口區|深坑區|石碇區|坪林區|三芝區|石門區|八里區|平溪區|雙溪區|貢寮區|金山區|萬里區|烏來區|西區|東區|南區|北區|中區|西屯區|南屯區|北屯區|豐原區|大里區|太平區|清水區|沙鹿區|大甲區|東勢區|梧棲區|烏日區|大肚區|大雅區|后里區|霧峰區|潭子區|龍井區|外埔區|和平區|石岡區|大安區|新社區|三重|板橋)/);
+ if(tw)return city+" "+(tw[1].endsWith("區")?tw[1]:tw[1]+"區");
  const sub=SUBAREAS.find(x=>az.includes(x));
  if(sub)return city+" "+sub;
  if(m&&m[2])return city+" "+(DISTZH[m[2]]||m[2]);
