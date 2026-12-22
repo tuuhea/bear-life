@@ -152,4 +152,4 @@ $("addSubmit").onclick=async()=>{
  $("addOut").innerHTML=`<div class="place"><b>已複製，貼到 Muse 對話即可${f?"（記得附上圖片）":""}：</b><pre style="white-space:pre-wrap">${esc(text)}</pre></div>`;
 };
 Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
-</script></body></html>
+</script><script>Promise.all([0, 1, 2, 3, 4].map(i=>fetch('icon-'+i+'.txt').then(r=>r.text()))).then(p=>{const u='data:image/jpeg;base64,'+p.join('');document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=u)})</script></body></html>
