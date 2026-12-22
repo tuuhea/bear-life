@@ -108,7 +108,7 @@ function render(){
  const rows=DATA.filter(r=>(cat==="全部"||r.category===cat)&&match(r,q));
  $("count").textContent=`共 ${rows.length} 則`;
  $("grid").innerHTML=rows.map(r=>{
-  const p=(r.places||[])[0];
+  const p=(r.places||[])[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const meta=p?esc([p.area_zh,p.address_original].filter(Boolean).join("・")):(r.recipe?esc(r.recipe.time||""):"");
   return `<div class="card" onclick="openRec('${r.source_id}')">
    <span class="badge">${r.category}</span><span class="badge">${esc(r.type)}</span>${r.status!=="ok"?'<span class="badge">資訊待補</span>':""}
@@ -144,12 +144,12 @@ window.openRec=id=>{
 };
 $("q").addEventListener("input",render);
 $("addBtn").onclick=()=>{$("addCat").innerHTML=CATS.slice(1).map(c=>`<option>${c}</option>`).join("");$("addDlg").showModal()};
-$("addImg").addEventListener("change",e=>{const f=e.target.files[0];if(f)$("imgPrev").innerHTML=`<img class="preview" src="${URL.createObjectURL(f)}"><div class="meta">已選圖片：${esc(f.name)}（請在對話中附上這張圖）</div>`});
+$("addImg").addEventListener("change",e=>{const f=e.target.files[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];if(f)$("imgPrev").innerHTML=`<img class="preview" src="${URL.createObjectURL(f)}"><div class="meta">已選圖片：${esc(f.name)}（請在對話中附上這張圖）</div>`});
 $("addSubmit").onclick=async()=>{
- const c=$("addCat").value,u=$("addUrl").value.trim(),n=$("addNote").value.trim(),f=$("addImg").files[0];
+ const c=$("addCat").value,u=$("addUrl").value.trim(),n=$("addNote").value.trim(),f=$("addImg").files[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
  const text=`【bear-life 新增收藏】\n分類：${c}\n${u?"連結："+u+"\n":""}${f?"圖片：請見我附上的截圖（"+f.name+"）\n":""}${n?"備註："+n+"\n":""}請讀取圖片／影片內容，分析後同步更新到 bear-life 網站。`;
  await copyText(text);
  $("addOut").innerHTML=`<div class="place"><b>已複製，貼到 Muse 對話即可${f?"（記得附上圖片）":""}：</b><pre style="white-space:pre-wrap">${esc(text)}</pre></div>`;
 };
-Promise.all([0,1,2,3,4,5].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
+Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
 </script></body></html>
