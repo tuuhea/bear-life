@@ -152,7 +152,7 @@ function regionOf(r){const p=(r.places||[])[0];if(!p)return "待處理";const a=
  if(p.area_zh)return p.area_zh.split(/[・（]/)[0];
  return "待處理"}
 function renderRegion(){const dd=$("regiondd");if(cat!=="🍽️"&&cat!=="☕️"){dd.style.display="none";return}dd.style.display="";
- const cs={};DATA.filter(r=>groupOf(r)===cat&&(country==="全部"||countryOf(r)===country)).forEach(r=>{const c=regionOf(r);cs[c]=(cs[c]||0)+1});
+ const cs={};DATA.filter(r=>groupOf(r)===cat&&(country==="全部"||countryOf(r)===country)).forEach(r=>{const c=regionOf(r);if(c!=="待處理")cs[c]=(cs[c]||0)+1});
  $("regionBtn").textContent=(region==="全部"?"📍 全部區域":region)+" ▾";
  const entries=Object.entries(cs).sort((a,b)=>b[1]-a[1]);const cities={};
  entries.forEach(([c,n])=>{const city=c.split(" ")[0];(cities[city]=cities[city]||[]).push([c,n])});
