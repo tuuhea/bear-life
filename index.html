@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="apple-touch-icon" href="/api/icon"><link rel="icon" href="/api/icon"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bear-life"><meta name="theme-color" content="#241a16"><meta name="description" content=""><meta property="og:description" content=""><meta property="og:title" content="bear-life"><title>bear-life｜餐廳・景點・食譜收藏</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -100,6 +100,7 @@ select,textarea,input[type=text]{font-family:inherit}
 
 .topbtn{bottom:calc(156px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:22px;background:var(--surface);color:var(--accent);border:1px solid var(--accent);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease}
 .topbtn.show{opacity:1;pointer-events:auto;transform:none}
+html{touch-action:manipulation}
 </style></head><body data-theme="D">
 <header>
 <div class="topbar"><div class="bear" onclick="location.reload()" title="重新整理" style="cursor:pointer">🐻</div><div class="themedd" id="themedd"><button class="ddbtn" id="ddbtn" onclick="toggleDD(event)"></button><div class="ddmenu" id="themes"></div></div></div>
