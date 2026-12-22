@@ -64,15 +64,25 @@ img.preview{max-width:100%;border-radius:12px;margin:8px 0}
  a.btn{padding:11px 16px;font-size:14px}
  .copybtn{padding:5px 10px;font-size:12px}
 }
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bear{font-size:30px;line-height:1}
+.themes{display:flex;gap:0;margin:0;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.themes button{border:none;border-radius:0;padding:7px 16px;font-size:14px}
+.fab{width:58px;height:58px;padding:0;font-size:30px;border-radius:50%;bottom:calc(86px + env(safe-area-inset-bottom))}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;background:var(--bg);border-top:1px solid var(--border);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;background:none;border:none;color:var(--muted);font-size:26px;padding:6px 0 2px;cursor:pointer;border-radius:14px}
+.bottomnav button small{display:block;font-size:11px;margin-top:2px}
+.bottomnav button.on{color:var(--accent);background:var(--surface);font-weight:700}
+main{padding-bottom:110px}
 </style></head><body data-theme="D">
 <header>
-<h1>🐻 bear-life<span class="sub">餐廳・景點・食譜收藏</span></h1>
-<div class="themes" id="themes"></div>
-<div class="tabs" id="tabs"></div>
+<div class="topbar"><div class="bear">🐻</div><div class="themes" id="themes"></div></div>
 <input class="search" id="q" placeholder="搜尋店名、地區、料理、食材…">
 </header>
 <main><div class="count" id="count"></div><div class="grid" id="grid"></div></main>
-<button class="fab" id="addBtn">＋ 新增收藏</button>
+<button class="fab" id="addBtn" aria-label="新增收藏">＋</button>
+<nav class="bottomnav" id="bottomnav"></nav>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <dialog id="addDlg"><div class="dlg">
 <button class="close" onclick="addDlg.close()">×</button>
@@ -89,8 +99,8 @@ img.preview{max-width:100%;border-radius:12px;margin:8px 0}
 <div class="toast" id="toast">已複製</div>
 <script>
 const CATS=["全部","🌍✈️","🇰🇷🍽️","🇰🇷✈️","🇰🇷☕️","🇯🇵✈️","🧑‍🍳"];
-const THEMES={A:"A 熊熊可可",B:"B 深夜食堂",D:"D 雜誌編輯"};
-let DATA=[],cat="全部",theme=localStorage.getItem("bl-theme")||"D";
+const THEMES={A:"A",B:"B",D:"D"};
+let DATA=[],cat="🍽️☕️",theme=localStorage.getItem("bl-theme")||"D";
 document.body.dataset.theme=theme;
 const $=id=>document.getElementById(id);
 function esc(s){return (s||"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -100,12 +110,13 @@ function field(label,value){if(!value)return"";return `<div class="field"><b>${l
 function listField(label,arr,ordered){if(!arr||!arr.length)return"";const tag=ordered?"ol":"ul";return `<div class="field"><b>${label}<button class="copybtn" onclick="copyText(${JSON.stringify(arr.join("\n"))})">複製</button></b><${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}></div>`}
 function renderThemes(){$("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="${k===theme?"on":""}" onclick="setTheme('${k}')">${v}</button>`).join("")}
 window.setTheme=k=>{theme=k;document.body.dataset.theme=k;localStorage.setItem("bl-theme",k);renderThemes()};
-function renderTabs(){$("tabs").innerHTML=CATS.map(c=>{const n=c==="全部"?DATA.length:DATA.filter(r=>r.category===c).length;return `<button class="tab ${c===cat?"on":""}" onclick="setCat('${c}')">${c} ${n}</button>`}).join("")}
+const GROUPS={"✈️":["🌍✈️","🇰🇷✈️","🇯🇵✈️"],"👨‍🍳":["🧑‍🍳"],"🍽️☕️":["🇰🇷🍽️","🇰🇷☕️"]};
+function renderTabs(){$("bottomnav").innerHTML=Object.entries(GROUPS).map(([g,cs])=>{const n=DATA.filter(r=>cs.includes(r.category)).length;return `<button class="${g===cat?"on":""}" onclick="setCat('${g}')">${g}<small>${n}</small></button>`}).join("")}
 window.setCat=c=>{cat=c;renderTabs();render()};
 function match(r,q){if(!q)return true;const hay=JSON.stringify(r).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))}
 function render(){
  const q=$("q").value.trim();
- const rows=DATA.filter(r=>(cat==="全部"||r.category===cat)&&match(r,q));
+ const rows=DATA.filter(r=>GROUPS[cat].includes(r.category)&&match(r,q));
  $("count").textContent=`共 ${rows.length} 則`;
  $("grid").innerHTML=rows.map(r=>{
   const p=(r.places||[])[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
