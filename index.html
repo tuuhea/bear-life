@@ -192,7 +192,7 @@ window.openRec=id=>{
  $("dlgBody").innerHTML=h;$("dlg").showModal();
 };
 $("q").addEventListener("input",render);
-$("addBtn").onclick=()=>{$("addCat").innerHTML=CATS.slice(1).map(c=>`<option>${c}</option>`).join("");$("addDlg").showModal()};
+$("addBtn").onclick=()=>{$("addCat").innerHTML=["✈️","🍽️☕️","👨‍🍳"].map(c=>`<option ${c===cat?"selected":""}>${c}</option>`).join("");$("addDlg").showModal()};
 $("addImg").addEventListener("change",e=>{const f=e.target.files[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];if(f)$("imgPrev").innerHTML=`<img class="preview" src="${URL.createObjectURL(f)}"><div class="meta">已選圖片：${esc(f.name)}（請在對話中附上這張圖）</div>`});
 $("addSubmit").onclick=async()=>{
  const c=$("addCat").value,u=$("addUrl").value.trim(),n=$("addNote").value.trim(),f=$("addImg").files[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
