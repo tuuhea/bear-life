@@ -241,5 +241,5 @@ $("addSubmit").onclick=async()=>{
  $("addOut").innerHTML=`<div class="place"><b>已複製投稿內容。</b><pre style="white-space:pre-wrap">${esc(text)}</pre><p class="meta">已複製投稿內容，回對話貼上即可；有截圖請一併附上，我分析後會自動更新整理到網站。</p></div>`;
  $("shareBtn").onclick=async()=>{try{const data=f&&navigator.canShare&&navigator.canShare({files:[f]})?{text,files:[f]}:{text};await navigator.share(data)}catch(e){}};
 };
-Promise.all([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
+Promise.all([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
 </script><script>Promise.all([0, 1, 2, 3, 4].map(i=>fetch('icon-'+i+'.txt').then(r=>r.text()))).then(p=>{const u='data:image/jpeg;base64,'+p.join('');document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=u)})</script><script>addEventListener("scroll",()=>document.getElementById("topBtn").classList.toggle("show",scrollY>600),{passive:true})</script></body></html>
