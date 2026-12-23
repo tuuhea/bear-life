@@ -112,7 +112,7 @@ html{touch-action:manipulation}
 <nav class="bottomnav" id="bottomnav"></nav>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <dialog id="addDlg"><div class="dlg">
-<button class="close" onclick="addDlg.close()">×</button>
+<button class="close" onclick="closeAdd()">×</button>
 <h2>新增收藏</h2>
 <p class="meta">先選分類，再貼連結或選圖片。按下方按鈕產生投稿內容，回對話貼上，我讀取分析後會自動更新整理到網站。</p>
 <label>1. 選擇分類</label><select id="addCat"></select>
@@ -230,6 +230,7 @@ window.openRec=id=>{
  $("dlgBody").innerHTML=h;$("dlg").showModal();
 };
 $("q").addEventListener("input",render);
+window.closeAdd=()=>{$("addUrl").value="";$("addNote").value="";$("addImg").value="";$("addOut").innerHTML="";$("imgPrev").innerHTML="";$("addDlg").close()};
 $("addBtn").onclick=()=>{$("addCat").innerHTML=["✈️","🍽️","☕️","👨‍🍳"].map(c=>`<option ${c===cat?"selected":""}>${c}</option>`).join("");$("addDlg").showModal()};
 $("addImg").addEventListener("change",e=>{const f=e.target.files[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];if(f)$("imgPrev").innerHTML=`<img class="preview" src="${URL.createObjectURL(f)}"><div class="meta">已選圖片：${esc(f.name)}（請在對話中附上這張圖）</div>`});
 $("addSubmit").onclick=async()=>{
