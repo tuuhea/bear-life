@@ -236,7 +236,7 @@ $("addSubmit").onclick=async()=>{
  const c=$("addCat").value,u=$("addUrl").value.trim(),n=$("addNote").value.trim(),f=$("addImg").files[0];
  const text=`【bear-life 新增收藏】\n分類：${c}\n${u?"連結："+u+"\n":""}${f?"圖片：請見我附上的截圖（"+f.name+"）\n":""}${n?"備註："+n+"\n":""}請讀取圖片／影片內容，分析後同步更新到 bear-life 網站。`;
  await copyText(text);
- $("addOut").innerHTML=`<div class="place"><b>已複製投稿內容。</b><pre style="white-space:pre-wrap">${esc(text)}</pre><button class="btn" id="shareBtn">📤 分享圖片＋內容到 Muse</button><p class="meta">點上方按鈕，在分享選單選 Muse，圖片和內容會一起送進對話；我分析後會自動更新整理到網站。若分享選單沒有 Muse，請回對話貼上已複製的內容並附上圖片。</p></div>`;
+ $("addOut").innerHTML=`<div class="place"><b>已複製投稿內容。</b><pre style="white-space:pre-wrap">${esc(text)}</pre><button class="btn" id="shareBtn">📤 分享圖片＋內容到 Muse</button><p class="meta">已複製投稿內容，回對話貼上即可；有截圖請一併附上，我分析後會自動更新整理到網站。</p></div>`;
  $("shareBtn").onclick=async()=>{try{const data=f&&navigator.canShare&&navigator.canShare({files:[f]})?{text,files:[f]}:{text};await navigator.share(data)}catch(e){}};
 };
 Promise.all([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
