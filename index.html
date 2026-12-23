@@ -87,7 +87,7 @@ select,textarea,input[type=text]{font-family:inherit}
 .topbar{position:relative;justify-content:center}
 .bear{font-size:32px}
 .themedd{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-.ddbtn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.ddbtn{height:42px;display:inline-flex;align-items:center;gap:6px;line-height:1;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 .ddmenu{max-height:55vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:absolute;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px;min-width:150px;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:40}
 .themedd.open .ddmenu{opacity:1;transform:none;pointer-events:auto}
 .ddmenu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:11px 14px;font-size:15px;border-radius:10px;cursor:pointer;font-family:inherit}
@@ -96,7 +96,7 @@ select,textarea,input[type=text]{font-family:inherit}
 .countrow{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
 .countrow .count{margin:0}
 .countrydd{position:relative;right:auto;top:auto;transform:none}
-.countrydd .ddbtn{font-size:20px;padding:6px 12px}
+.countrydd #countryBtn{font-size:20px}
 
 .topbtn{bottom:calc(156px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:22px;background:var(--surface);color:var(--accent);border:1px solid var(--accent);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease}
 .topbtn.show{opacity:1;pointer-events:auto;transform:none}
