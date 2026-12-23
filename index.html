@@ -114,7 +114,7 @@ html{touch-action:manipulation}
 <dialog id="addDlg"><div class="dlg">
 <button class="close" onclick="addDlg.close()">×</button>
 <h2>新增收藏</h2>
-<p class="meta">先選分類，再貼連結或選圖片。按下方按鈕產生投稿內容，再點「分享圖片＋內容到 Muse」送進對話，我讀取分析後會自動更新整理到網站。</p>
+<p class="meta">先選分類，再貼連結或選圖片。按下方按鈕產生投稿內容，回對話貼上，我讀取分析後會自動更新整理到網站。</p>
 <label>1. 選擇分類</label><select id="addCat"></select>
 <label>2. 連結（Instagram／Threads／其他）</label><input type="text" id="addUrl" placeholder="https://…">
 <label>3. 圖片（截圖，可選）</label><input type="file" id="addImg" accept="image/*">
@@ -236,7 +236,7 @@ $("addSubmit").onclick=async()=>{
  const c=$("addCat").value,u=$("addUrl").value.trim(),n=$("addNote").value.trim(),f=$("addImg").files[0];
  const text=`【bear-life 新增收藏】\n分類：${c}\n${u?"連結："+u+"\n":""}${f?"圖片：請見我附上的截圖（"+f.name+"）\n":""}${n?"備註："+n+"\n":""}請讀取圖片／影片內容，分析後同步更新到 bear-life 網站。`;
  await copyText(text);
- $("addOut").innerHTML=`<div class="place"><b>已複製投稿內容。</b><pre style="white-space:pre-wrap">${esc(text)}</pre><button class="btn" id="shareBtn">📤 分享圖片＋內容到 Muse</button><p class="meta">已複製投稿內容，回對話貼上即可；有截圖請一併附上，我分析後會自動更新整理到網站。</p></div>`;
+ $("addOut").innerHTML=`<div class="place"><b>已複製投稿內容。</b><pre style="white-space:pre-wrap">${esc(text)}</pre><p class="meta">已複製投稿內容，回對話貼上即可；有截圖請一併附上，我分析後會自動更新整理到網站。</p></div>`;
  $("shareBtn").onclick=async()=>{try{const data=f&&navigator.canShare&&navigator.canShare({files:[f]})?{text,files:[f]}:{text};await navigator.share(data)}catch(e){}};
 };
 Promise.all([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].map(i=>fetch("data-"+i+".json").then(r=>r.json()))).then(parts=>{DATA=parts.flat();renderThemes();renderTabs();render()});
