@@ -88,7 +88,7 @@ select,textarea,input[type=text]{font-family:inherit}
 .bear{font-size:32px}
 .themedd{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 .ddbtn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
-.ddmenu{position:absolute;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px;min-width:150px;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:40}
+.ddmenu{max-height:55vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:absolute;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px;min-width:150px;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:40}
 .themedd.open .ddmenu{opacity:1;transform:none;pointer-events:auto}
 .ddmenu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:11px 14px;font-size:15px;border-radius:10px;cursor:pointer;font-family:inherit}
 .ddmenu button.on{background:var(--accent);color:#241a16;font-weight:700}
@@ -171,12 +171,13 @@ function renderRegion(){const dd=$("regiondd");if(cat!=="🍽️"&&cat!=="☕️
   html+=items.map(([c,n])=>`<button class="${c===region?"on":""}" onclick="setRegion('${c}')">${c.split(" ").slice(1).join(" ")||c} ${n}</button>`).join("")});
  $("regionMenu").innerHTML=html}
 window.setRegion=c=>{region=c;$("regiondd").classList.remove("open");render()};
-window.toggleRegion=e=>{e.stopPropagation();$("regiondd").classList.toggle("open")};
+window.toggleRegion=e=>{e.stopPropagation();$("countrydd").classList.remove("open");$("regiondd").classList.toggle("open")};
 document.addEventListener("click",()=>$("regiondd").classList.remove("open"));
 function styleOf(r){const o=JSON.parse(localStorage.getItem("bl-style")||"{}");return o[r.source_id]||r.style||"待處理"}
 function allStyles(){const base=["韓式","中式","日式","西式","待處理"];const custom=JSON.parse(localStorage.getItem("bl-styles")||"[]");return [...base,...custom.filter(x=>!base.includes(x))]}
 const FLAGS={"韓國":"🇰🇷","日本":"🇯🇵","義大利":"🇮🇹","法國":"🇫🇷","台灣":"🇹🇼","美國":"🇺🇸","英國":"🇬🇧","中國":"🇨🇳","香港":"🇭🇰","泰國":"🇹🇭","越南":"🇻🇳","西班牙":"🇪🇸","德國":"🇩🇪","澳洲":"🇦🇺","加拿大":"🇨🇦","新加坡":"🇸🇬","馬來西亞":"🇲🇾","印尼":"🇮🇩","菲律賓":"🇵🇭","荷蘭":"🇳🇱","瑞士":"🇨🇭","奧地利":"🇦🇹","葡萄牙":"🇵🇹","希臘":"🇬🇷","土耳其":"🇹🇷","墨西哥":"🇲🇽","巴西":"🇧🇷","印度":"🇮🇳","紐西蘭":"🇳🇿"};
-function countryOf(r){if((groupOf(r)==="🍽️"||groupOf(r)==="☕️")&&regionOf(r)==="待處理")return "待處理";const p=(r.places||[]).find(p=>p.country);if(p)return p.country;if(r.category.includes("🇰🇷"))return "韓國";if(r.category.includes("🇯🇵"))return "日本";return "待處理"}
+const CITY2COUNTRY={"首爾":"韓國","釜山":"韓國","仁川":"韓國","大邱":"韓國","大田":"韓國","蔚山":"韓國","光州":"韓國","京畿道":"韓國","江原道":"韓國","濟州":"韓國","台北":"台灣","新北":"台灣","台中":"台灣","高雄":"台灣","台南":"台灣","桃園":"台灣","新竹":"台灣","嘉義":"台灣","基隆":"台灣","宜蘭":"台灣","花蓮":"台灣","台東":"台灣","屏東":"台灣","彰化":"台灣","南投":"台灣","雲林":"台灣","苗栗":"台灣","澎湖":"台灣","東京":"日本","大阪":"日本","京都":"日本","福岡":"日本","札幌":"日本","名古屋":"日本","橫濱":"日本","神戶":"日本","奈良":"日本","沖繩":"日本","巴黎":"法國","倫敦":"英國","紐約":"美國","洛杉磯":"美國","曼谷":"泰國","香港":"香港","新加坡":"新加坡","雪梨":"澳洲","墨爾本":"澳洲","羅馬":"義大利","米蘭":"義大利","佛羅倫斯":"義大利","西恩納":"義大利","巴塞隆納":"西班牙","馬德里":"西班牙","柏林":"德國","慕尼黑":"德國","維也納":"奧地利","布拉格":"捷克","阿姆斯特丹":"荷蘭","多倫多":"加拿大","溫哥華":"加拿大","胡志明市":"越南","河內":"越南","吉隆坡":"馬來西亞","馬尼拉":"菲律賓","峇里島":"印尼","雅加達":"印尼"};
+function countryOf(r){if((groupOf(r)==="🍽️"||groupOf(r)==="☕️")&&regionOf(r)==="待處理")return "待處理";const p=(r.places||[]).find(p=>p.country);if(p)return CITY2COUNTRY[p.country]||(FLAGS[p.country]?p.country:"待處理");if(r.category.includes("🇰🇷"))return "韓國";if(r.category.includes("🇯🇵"))return "日本";return "待處理"}
 function renderCountry(){const dd=$("countrydd");dd.style.display="";
  if(cat==="👨‍🍳"){const cs={};DATA.filter(r=>groupOf(r)===cat).forEach(r=>{const c=styleOf(r);cs[c]=(cs[c]||0)+1});
   $("countryBtn").textContent=(style==="全部"?"🍳 全部":style)+" ▾";$("countryBtn").style.fontSize="15px";
@@ -189,7 +190,7 @@ window.setCountry=c=>{country=c;region="全部";$("countrydd").classList.remove(
 window.saveStyle=(id,v)=>{if(v==="__new"){const n=prompt("新增風格分類名稱");if(!n){openRec(id);return}const cs=JSON.parse(localStorage.getItem("bl-styles")||"[]");if(!cs.includes(n)){cs.push(n);localStorage.setItem("bl-styles",JSON.stringify(cs))}v=n}
  const o=JSON.parse(localStorage.getItem("bl-style")||"{}");o[id]=v;localStorage.setItem("bl-style",JSON.stringify(o));render();openRec(id)};
 window.setStyle=c=>{style=c;$("countrydd").classList.remove("open");render()};
-window.toggleCountry=e=>{e.stopPropagation();$("countrydd").classList.toggle("open")};
+window.toggleCountry=e=>{e.stopPropagation();$("regiondd").classList.remove("open");$("countrydd").classList.toggle("open")};
 document.addEventListener("click",()=>$("countrydd").classList.remove("open"));
 function match(r,q){if(!q)return true;const hay=JSON.stringify(r).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))}
 function render(){
