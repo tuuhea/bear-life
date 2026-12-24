@@ -139,6 +139,148 @@ async function fromCobalt(instance, postUrl, isReel) {
   return media;
 }
 
+// Unauthenticated IG web GraphQL (anonymous CSRF only, no login).
+// Covers licensed-music reels whose embed page hides the video.
+async function fromIgGraphQL(code, isReel) {
+  const desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+  const home = await timeoutFetch("https://www.instagram.com/", {
+    redirect: "manual",
+    headers: { "User-Agent": desktopUA },
+  }, 6000);
+  const csrf =
+    home.headers.get("set-cookie")?.match(/csrftoken=([^;,\s]+)/)?.[1] ||
+    crypto.randomUUID().replaceAll("-", "");
+  try { await home.body?.cancel(); } catch {}
+  const body = new URLSearchParams({
+    variables: JSON.stringify({
+      shortcode: code,
+      fetch_tagged_user_count: null,
+      hoisted_comment_id: null,
+      hoisted_reply_id: null,
+      __relay_internal__pv__PolarisAIGMMediaWebLabelEnabledrelayprovider: false,
+    }),
+    doc_id: "27128499623469141",
+    lsd: "AVqbxe3J_YA",
+    fb_api_req_friendly_name: "PolarisPostRootQuery",
+    av: "0", __d: "www", __user: "0", __a: "1", __req: "3",
+    __hs: "20000.HYP:instagram_web_pkg.2.1..0.0", dpr: "1", __ccg: "UNKNOWN",
+    __comet_req: "7", jazoest: "2957", __spin_r: "1000000000", __spin_b: "trunk",
+    fb_api_caller_class: "RelayModern", server_timestamps: "true",
+  });
+  const r = await timeoutFetch("https://www.instagram.com/graphql/query", {
+    method: "POST",
+    redirect: "manual",
+    headers: {
+      "User-Agent": desktopUA,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "x-ig-app-id": "936619743392459",
+      "x-fb-lsd": "AVqbxe3J_YA",
+      "x-fb-friendly-name": "PolarisPostRootQuery",
+      "x-requested-with": "XMLHttpRequest",
+      Accept: "*/*",
+      "Accept-Language": "en-US,en;q=0.9",
+      "x-asbd-id": "129477",
+      "x-csrftoken": csrf,
+      Cookie: `csrftoken=${csrf}; ig_did=${crypto.randomUUID()}; mid=${crypto.randomUUID().replaceAll("-", "")}`,
+      Origin: "https://www.instagram.com",
+      Referer: "https://www.instagram.com/",
+    },
+    body: body.toString(),
+  }, 10000);
+  if (!r.ok) return null;
+  const d = await r.json().catch(() => null);
+  const root =
+    d?.data?.xdt_api__v1__media__shortcode__web_info?.items?.[0] ||
+    d?.data?.xdt_shortcode_media;
+  if (!root) return null;
+  const best = (variants) => {
+    if (!Array.isArray(variants)) return null;
+    const valid = variants.filter((v) => v?.url);
+    valid.sort((a, b) =>
+      ((b.width || b.config_width || 0) * (b.height || b.config_height || 0)) -
+      ((a.width || a.config_width || 0) * (a.height || a.config_height || 0)));
+    return valid[0]?.url || null;
+  };
+  const nodes = Array.isArray(root.carousel_media) ? root.carousel_media : [root];
+  const media = [];
+  for (const item of nodes) {
+    const isVideo = item?.media_type === 2 || item?.is_video === true;
+    const url = isVideo
+      ? best(item.video_versions) || item.video_url
+      : best(item.image_versions2?.candidates) || item.display_url;
+    if (!url) return null;
+    media.push({ url, type: isVideo ? "video" : "photo" });
+  }
+  if (!media.length) return null;
+  if (isReel) {
+    const vids = media.filter((m) => m.type === "video");
+    return vids.length ? vids : null;
+  }
+  return media;
+}
+
+// FastDL (snapsave network) fallback: resolves licensed-music reels.
+let fastdlCache = { exp: "", token: "", at: 0 };
+async function fromFastDL(postUrl, isReel) {
+  const desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+  if (!fastdlCache.token || Date.now() - fastdlCache.at > 10 * 60 * 1000) {
+    const page = await timeoutFetch("https://fastdl.to/en", {
+      headers: { "User-Agent": desktopUA },
+    }, 8000);
+    const html = await page.text();
+    const exp = html.match(/k_exp\s*=\s*["']([^"']+)["']/)?.[1];
+    const token = html.match(/k_token\s*=\s*["']([^"']+)["']/)?.[1];
+    if (exp && token) fastdlCache = { exp, token, at: Date.now() };
+  }
+  const payload = new URLSearchParams({
+    q: postUrl, vt: "reel", t: "media", lang: "en", v: "v2",
+    ...(fastdlCache.token ? { k_exp: fastdlCache.exp, k_token: fastdlCache.token } : {}),
+  });
+  const r = await timeoutFetch("https://fastdl.to/api/ajaxSearch", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "User-Agent": desktopUA,
+      "X-Requested-With": "XMLHttpRequest",
+      Origin: "https://fastdl.to",
+      Referer: "https://fastdl.to/en",
+    },
+    body: payload.toString(),
+  }, 14000);
+  if (!r.ok) return null;
+  const text = await r.text();
+  let html = text;
+  try {
+    const d = JSON.parse(text);
+    html = d?.data || "";
+  } catch {}
+  if (!html) return null;
+  const media = [];
+  const seen = new Set();
+  for (const m of html.matchAll(/href=["']([^"']+)["']/g)) {
+    const href = m[1].replace(/&amp;/g, "&");
+    if (!/(snapcdn|rapidcdn|cdninstagram|fbcdn)/.test(href)) continue;
+    if (seen.has(href)) continue;
+    seen.add(href);
+    let type = /\.mp4(\?|$)/i.test(href) ? "video" : "photo";
+    const jwt = href.match(/token=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/);
+    if (jwt) {
+      try {
+        const decoded = Buffer.from(jwt[1].split(".")[1], "base64url").toString("utf-8");
+        if (/\.(mp4|mov|webm)/i.test(decoded)) type = "video";
+        else if (/\.(jpe?g|png|webp)/i.test(decoded)) type = "photo";
+      } catch {}
+    }
+    media.push({ url: href, type });
+  }
+  if (!media.length) return null;
+  if (isReel) {
+    const vids = media.filter((m) => m.type === "video");
+    return vids.length ? [vids[0]] : null;
+  }
+  return media;
+}
+
 module.exports = async function handler(req, res) {
   if (req.headers["x-bear-key"] !== KEY) {
     return res.status(401).json({ error: "unauthorized" });
@@ -172,6 +314,8 @@ module.exports = async function handler(req, res) {
     const canonical = `https://www.instagram.com/${isReel ? "reel" : "p"}/${code}/`;
     media = await raceValid([
       fromIgEmbed(code, isReel).then((m) => { if (m) source = "ig-embed"; return m; }),
+      fromIgGraphQL(code, isReel).then((m) => { if (m && !source) source = "ig-graphql"; return m; }),
+      fromFastDL(canonical, isReel).then((m) => { if (m && !source) source = "fastdl"; return m; }),
       fromCobalt(COBALT[0], canonical, isReel).then((m) => { if (m && !source) source = "cobalt"; return m; }),
     ]);
     if (!media) {
