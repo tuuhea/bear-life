@@ -263,15 +263,21 @@ async function fromFastDL(postUrl, isReel) {
     if (seen.has(href)) continue;
     seen.add(href);
     let type = /\.mp4(\?|$)/i.test(href) ? "video" : "photo";
+    let url = href;
     const jwt = href.match(/token=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/);
     if (jwt) {
       try {
         const decoded = Buffer.from(jwt[1].split(".")[1], "base64url").toString("utf-8");
         if (/\.(mp4|mov|webm)/i.test(decoded)) type = "video";
         else if (/\.(jpe?g|png|webp)/i.test(decoded)) type = "photo";
+        // Unwrap the snapcdn proxy: its token payload carries the direct
+        // IG CDN URL. The proxy itself returns blank/error pages to
+        // iOS Shortcuts, so never hand it to the phone.
+        const payload = JSON.parse(decoded);
+        if (payload?.url && /^https:\/\//.test(payload.url)) url = payload.url;
       } catch {}
     }
-    media.push({ url: href, type });
+    media.push({ url, type });
   }
   if (!media.length) return null;
   if (isReel) {
@@ -279,6 +285,27 @@ async function fromFastDL(postUrl, isReel) {
     return vids.length ? [vids[0]] : null;
   }
   return media;
+}
+
+// Verify each media URL really serves image/video bytes before returning
+// it, so the phone never saves a blank or error page. IG only; X path
+// is left exactly as it was.
+async function verifyMedia(media) {
+  if (!media?.length) return null;
+  const checks = await Promise.all(media.map(async (m) => {
+    try {
+      const r = await timeoutFetch(m.url, {
+        headers: { "User-Agent": UA, Range: "bytes=0-1023" },
+      }, 8000);
+      const ct = r.headers.get("content-type") || "";
+      try { await r.body?.cancel(); } catch {}
+      if (!r.ok && r.status !== 206) return false;
+      return m.type === "video" ? ct.startsWith("video/") : ct.startsWith("image/");
+    } catch {
+      return false;
+    }
+  }));
+  return checks.every(Boolean) ? media : null;
 }
 
 module.exports = async function handler(req, res) {
@@ -312,15 +339,18 @@ module.exports = async function handler(req, res) {
     const isReel = igMatch[1] === "reel" || igMatch[1] === "reels" || igMatch[1] === "tv";
     const code = igMatch[2];
     const canonical = `https://www.instagram.com/${isReel ? "reel" : "p"}/${code}/`;
+    const verified = (p, name) => p.then(verifyMedia).then((m) => {
+      if (m && !source) source = name;
+      return m;
+    });
     media = await raceValid([
-      fromIgEmbed(code, isReel).then((m) => { if (m) source = "ig-embed"; return m; }),
-      fromIgGraphQL(code, isReel).then((m) => { if (m && !source) source = "ig-graphql"; return m; }),
-      fromFastDL(canonical, isReel).then((m) => { if (m && !source) source = "fastdl"; return m; }),
-      fromCobalt(COBALT[0], canonical, isReel).then((m) => { if (m && !source) source = "cobalt"; return m; }),
+      verified(fromIgEmbed(code, isReel), "ig-embed"),
+      verified(fromIgGraphQL(code, isReel), "ig-graphql"),
+      verified(fromFastDL(canonical, isReel), "fastdl"),
+      verified(fromCobalt(COBALT[0], canonical, isReel), "cobalt"),
     ]);
     if (!media) {
-      media = await raceValid(COBALT.slice(1).map((i) => fromCobalt(i, canonical, isReel)));
-      if (media) source = "cobalt-backup";
+      media = await raceValid(COBALT.slice(1).map((i) => verified(fromCobalt(i, canonical, isReel), "cobalt-backup")));
     }
   } else {
     return res.status(400).json({ error: "unsupported url" });
