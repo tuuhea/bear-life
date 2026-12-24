@@ -343,14 +343,36 @@ module.exports = async function handler(req, res) {
       if (m && !source) source = name;
       return m;
     });
+    // Highest quality first: official embed/GraphQL renditions are the
+    // best IG serves (up to 1080x1920). Only fall through to FastDL /
+    // Cobalt when the official sources have no usable media (e.g.
+    // licensed-music reels). Cobalt is already asked for max quality.
     media = await raceValid([
       verified(fromIgEmbed(code, isReel), "ig-embed"),
       verified(fromIgGraphQL(code, isReel), "ig-graphql"),
-      verified(fromFastDL(canonical, isReel), "fastdl"),
-      verified(fromCobalt(COBALT[0], canonical, isReel), "cobalt"),
     ]);
     if (!media) {
+      media = await raceValid([
+        verified(fromFastDL(canonical, isReel), "fastdl"),
+        verified(fromCobalt(COBALT[0], canonical, isReel), "cobalt"),
+      ]);
+    }
+    if (!media) {
       media = await raceValid(COBALT.slice(1).map((i) => verified(fromCobalt(i, canonical, isReel), "cobalt-backup")));
+    }
+    if (media) {
+      // IG photo CDN URLs are signed with many parameters that iOS
+      // Shortcuts mangles ("Bad URL hash"). Serve photos through our
+      // own simple proxy URL instead. Videos keep direct CDN links.
+      media = media.map((m) => {
+        if (m.type !== "photo") return m;
+        const name = (m.url.split("/").pop() || "photo.jpg").split("?")[0];
+        const u = Buffer.from(m.url, "utf-8").toString("base64url");
+        return {
+          ...m,
+          url: `https://bear-life-fawn.vercel.app/api/file?k=${KEY}&u=${u}&n=${encodeURIComponent(name)}`,
+        };
+      });
     }
   } else {
     return res.status(400).json({ error: "unsupported url" });
